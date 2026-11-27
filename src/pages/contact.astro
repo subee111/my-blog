@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Page.astro';
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../consts';
+---
+
+<Layout title="Contact" description="How to get in touch with the author of Subee.dev.">
+	<p>
+		Questions about a tutorial, corrections, or collaboration ideas are all welcome. The best way to
+		reach me is by email:
+	</p>
+	<p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+	<p>You can also find me here:</p>
+	<ul>
+		<li><a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a></li>
+		<li><a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a></li>
+	</ul>
+</Layout>

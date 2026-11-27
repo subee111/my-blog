@@ -1,0 +1,97 @@
+---
+import Layout from '../layouts/Page.astro';
+import { CONTACT_EMAIL, SITE_TITLE } from '../consts';
+---
+
+<Layout title="Privacy Policy" description="How Subee.dev handles your data, cookies and advertising.">
+	<p><strong>Effective date:</strong> November 28, 2026</p>
+	<p>
+		This Privacy Policy explains what information is collected when you visit {SITE_TITLE}
+		(https://subee.dev) and how it is used.
+	</p>
+
+	<h2>Information I collect</h2>
+	<p>
+		{SITE_TITLE} has no user accounts, comment system, or forms. I do not ask you for personal
+		information. The only personal data I receive is what you choose to send me by email, such as
+		your name, email address and message. I use it only to reply to you, and I do not sell or share
+		it.
+	</p>
+
+	<h2>Advertising (Google AdSense)</h2>
+	<p>
+		This site will use Google AdSense to show ads. Third-party vendors, including Google, use cookies
+		to serve ads based on your prior visits to this website and other websites. Google's use of
+		advertising cookies enables it and its partners to serve ads to you based on your visits to this
+		site and/or other sites on the internet.
+	</p>
+	<p>
+		To learn how Google uses information from sites that use its services, see
+		<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener"
+			>How Google uses information from sites or apps that use our services</a
+		>.
+	</p>
+
+	<h2>How to opt out of personalised ads</h2>
+	<ul>
+		<li>
+			You can turn off personalised advertising from Google in
+			<a href="https://myadcenter.google.com" target="_blank" rel="noopener">My Ad Center</a>.
+		</li>
+		<li>
+			You can opt out of personalised advertising from other participating third-party vendors at
+			<a href="https://www.aboutads.info" target="_blank" rel="noopener">www.aboutads.info</a>.
+		</li>
+		<li>You can also block or delete cookies in your browser settings.</li>
+	</ul>
+
+	<h2>Consent for visitors in the EEA and UK</h2>
+	<p>
+		If you visit from the European Economic Area (EEA) or the United Kingdom, you will be asked for
+		consent before personalised ads are shown or advertising cookies are set. This uses Google's
+		certified consent management message, and you can change your choices at any time.
+	</p>
+
+	<h2>Analytics</h2>
+	<p>
+		I use Cloudflare Web Analytics to understand overall traffic, such as page views and referring
+		sites. It is privacy-friendly: it does not use cookies, does not track you across sites, and does
+		not build a profile of you.
+	</p>
+
+	<h2>Hosting and server logs</h2>
+	<p>
+		This site is hosted on Cloudflare. Like most hosting providers, Cloudflare processes technical
+		data such as your IP address, browser user agent and the pages requested, in order to deliver the
+		site and protect it from abuse. See
+		<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener"
+			>Cloudflare's Privacy Policy</a
+		> for details.
+	</p>
+
+	<h2>Affiliate links</h2>
+	<p>
+		Some posts may contain affiliate links. If you click one, the destination site may use cookies
+		to record that you came from {SITE_TITLE}. See the <a href="/disclosure/">Affiliate Disclosure</a>
+		for more.
+	</p>
+
+	<h2>Children's privacy</h2>
+	<p>
+		This site is not directed at children under 13 (or the equivalent minimum age in your country),
+		and I do not knowingly collect personal information from children. If you believe a child has
+		sent me personal information, contact me and I will delete it.
+	</p>
+
+	<h2>Changes to this policy</h2>
+	<p>
+		I may update this policy from time to time, for example when ads go live or a service changes.
+		Changes will be posted on this page with a new effective date.
+	</p>
+
+	<h2>Contact</h2>
+	<p>
+		If you have any questions about this Privacy Policy, email
+		<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+	</p>
+</Layout>

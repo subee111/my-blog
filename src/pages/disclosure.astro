@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Page.astro';
+import { CONTACT_EMAIL } from '../consts';
+---
+
+<Layout title="Affiliate Disclosure" description="How affiliate links work on Subee.dev.">
+	<p>
+		Some links on Subee.dev are affiliate links. If you click one and then buy a product or sign up for
+		a service, I may earn a commission <strong>at no extra cost to you</strong>.
+	</p>
+	<p>
+		I only recommend tools and services I have used myself and believe are useful. Affiliate
+		relationships never decide what I write about or how I review a product, and I will say so when
+		a free or paid alternative is a better fit.
+	</p>
+	<p>
+		Commissions help cover the costs of running this site and of testing the tools I write about. If
+		you have questions about a specific link, email me at
+		<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+	</p>
+</Layout>
