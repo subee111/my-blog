@@ -33,7 +33,24 @@ const imageURL = new URL(image.src, Astro.site);
 />
 <meta name="generator" content={Astro.generator} />
 
-<Font cssVariable="--font-atkinson" preload />
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-jetbrains-mono" />
+
+<!-- Set the colour theme before first paint to avoid a flash of the wrong theme -->
+<script is:inline>
+	(function () {
+		var theme;
+		try {
+			theme = localStorage.getItem('theme');
+		} catch (e) {}
+		if (theme !== 'light' && theme !== 'dark') {
+			theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		}
+		document.documentElement.setAttribute('data-theme', theme);
+	})();
+</script>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0c0c10" media="(prefers-color-scheme: dark)" />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

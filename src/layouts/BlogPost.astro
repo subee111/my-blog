@@ -1,15 +1,30 @@
 ---
 import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 import { AUTHOR_NAME, SITE_TITLE } from '../consts';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: MarkdownHeading[];
+	minutesToRead?: number;
+};
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, headings = [], minutesToRead } =
+	Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// Add a "#" anchor link to every h2/h3 that has an id (generated at build time, no client JS).
+const content = (await Astro.slots.render('default')).replace(
+	/<h([23]) id="([^"]+)"([^>]*)>([\s\S]*?)<\/h\1>/g,
+	(_, level, id, attrs, inner) =>
+		`<h${level} id="${id}"${attrs}>${inner}<a class="heading-anchor" href="#${id}" aria-label="Link to this section">#</a></h${level}>`,
+);
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = {
@@ -32,71 +47,190 @@ const jsonLd = {
 	<head>
 		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} image={heroImage} type="article" />
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
 	</head>
 
 	<body>
 		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
-					<slot />
-				</div>
+		<main class="post-layout">
+			<article class="post">
+				<header class="post-header">
+					<h1>{title}</h1>
+					<p class="post-description">{description}</p>
+					<p class="post-meta">
+						<FormattedDate date={pubDate} />
+						{minutesToRead && (
+							<>
+								<span aria-hidden="true">·</span>
+								<span>{minutesToRead} min read</span>
+							</>
+						)}
+						{updatedDate && (
+							<>
+								<span aria-hidden="true">·</span>
+								<span>Updated <FormattedDate date={updatedDate} /></span>
+							</>
+						)}
+					</p>
+				</header>
+
+				{heroImage && (
+					<Image class="hero-image" width={1440} height={720} src={heroImage} alt="" />
+				)}
+
+				{tocHeadings.length > 0 && (
+					<details class="toc-mobile">
+						<summary>On this page</summary>
+						<TableOfContents headings={tocHeadings} />
+					</details>
+				)}
+
+				<div class="prose" set:html={content} />
+
+				<footer class="post-footer">
+					<a href="/blog/">← Back to all posts</a>
+				</footer>
 			</article>
+
+			{tocHeadings.length > 0 && (
+				<aside class="toc-sidebar">
+					<p class="toc-title">On this page</p>
+					<TableOfContents headings={tocHeadings} />
+				</aside>
+			)}
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.post-layout {
+		max-width: calc(var(--content-width) + 2 * var(--gutter));
+	}
+	@media (min-width: 1200px) {
+		.post-layout {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, var(--content-width)) minmax(0, 1fr);
+			column-gap: 3rem;
+			max-width: 1400px;
+		}
+		.post {
+			grid-column: 2;
+		}
+	}
+
+	.post-header {
+		margin-bottom: 2rem;
+	}
+	.post-header h1 {
+		margin-bottom: 0.75rem;
+	}
+	.post-description {
+		margin-bottom: 1rem;
+		color: var(--text-muted);
+		font-size: 1.2rem;
+		line-height: 1.6;
+	}
+	.post-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+	.hero-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin-bottom: 2rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+	}
+
+	/* Table of contents */
+	.toc-mobile {
+		margin-bottom: 2rem;
+		padding: 0.75rem 1rem;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		font-size: 0.95rem;
+	}
+	.toc-mobile summary {
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.toc-mobile[open] summary {
+		margin-bottom: 0.5rem;
+	}
+	.toc-sidebar {
+		display: none;
+	}
+	@media (min-width: 1200px) {
+		.toc-mobile {
+			display: none;
+		}
+		.toc-sidebar {
+			display: block;
+			grid-column: 3;
+			position: sticky;
+			top: 6rem;
+			align-self: start;
+			max-width: 260px;
+			max-height: calc(100vh - 8rem);
+			overflow-y: auto;
+			font-size: 0.875rem;
+		}
+	}
+	.toc-title {
+		margin: 0 0 0.5rem;
+		color: var(--text);
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	/* Article body */
+	.prose :global(h2),
+	.prose :global(h3) {
+		position: relative;
+	}
+	.prose :global(h2) {
+		margin-top: 3rem;
+	}
+	.prose :global(.heading-anchor) {
+		margin-left: 0.4em;
+		color: var(--text-muted);
+		font-weight: 400;
+		text-decoration: none;
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+	.prose :global(h2:hover .heading-anchor),
+	.prose :global(h3:hover .heading-anchor),
+	.prose :global(.heading-anchor:focus-visible) {
+		opacity: 1;
+	}
+	.prose :global(.heading-anchor:hover) {
+		color: var(--accent);
+	}
+	@media (hover: none) {
+		.prose :global(.heading-anchor) {
+			opacity: 0.5;
+		}
+	}
+	.prose :global(img) {
+		border-radius: 10px;
+	}
+
+	.post-footer {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--border);
+	}
+	.post-footer a {
+		font-weight: 600;
+		text-decoration: none;
+	}
+</style>

@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../utils/readingTime';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, heroImage } = post.data;
+const minutes = readingTime(post.body);
+---
+
+<article class="card">
+	{heroImage && <Image class="card-image" width={720} height={360} src={heroImage} alt="" />}
+	<div class="card-body">
+		<h3 class="card-title">
+			<a href={`/blog/${post.id}/`}>{title}</a>
+		</h3>
+		<p class="card-description">{description}</p>
+		<p class="card-meta">
+			<FormattedDate date={pubDate} />
+			<span aria-hidden="true">·</span>
+			<span>{minutes} min read</span>
+		</p>
+	</div>
+</article>
+
+<style>
+	.card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		background: var(--bg-elevated);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		transition:
+			transform 0.2s ease,
+			box-shadow 0.2s ease,
+			border-color 0.2s ease;
+	}
+	.card:hover,
+	.card:has(a:focus-visible) {
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-hover);
+		border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+	}
+	.card-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		border-bottom: 1px solid var(--border);
+	}
+	.card-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		padding: 1.25rem 1.4rem 1.3rem;
+	}
+	.card-title {
+		margin: 0 0 0.5rem;
+		font-size: 1.2rem;
+		line-height: 1.35;
+	}
+	.card-title a {
+		color: var(--text);
+		text-decoration: none;
+	}
+	/* Make the whole card clickable while keeping a single link for screen readers. */
+	.card-title a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.card-title a:focus-visible {
+		outline: none;
+	}
+	.card:has(a:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.card:hover .card-title a {
+		color: var(--accent);
+	}
+	.card-description {
+		margin: 0 0 1rem;
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+	.card-meta {
+		display: flex;
+		gap: 0.5rem;
+		margin: auto 0 0;
+		color: var(--text-muted);
+		font-size: 0.85rem;
+	}
+</style>

@@ -4,7 +4,7 @@
 export const SITE_TITLE = 'Subee.dev';
 export const SITE_DESCRIPTION = 'Practical tutorials on RAG, LLMs and AI engineering — with real code and benchmarks.';
 
-export const AUTHOR_NAME = '[YOUR FULL NAME]';
-export const CONTACT_EMAIL = 'hello@subee.dev';
-export const GITHUB_URL = '[YOUR GITHUB URL]';
-export const LINKEDIN_URL = '[YOUR LINKEDIN URL]';
+export const AUTHOR_NAME = 'Mahalingam Subeethar';
+export const CONTACT_EMAIL = 'support@subee.dev';
+export const GITHUB_URL = 'https://github.com/subee111';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/subeethar-mahalingam/';

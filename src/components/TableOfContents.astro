@@ -1,0 +1,45 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav aria-label="Table of contents">
+	<ul>
+		{headings.map((h) => (
+			<li class={`depth-${h.depth}`}>
+				<a href={`#${h.slug}`}>{h.text}</a>
+			</li>
+		))}
+	</ul>
+</nav>
+
+<style>
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		line-height: 1.45;
+	}
+	li {
+		margin: 0;
+		padding: 0.25rem 0;
+	}
+	li + li {
+		margin-top: 0;
+	}
+	.depth-3 {
+		padding-left: 1rem;
+	}
+	a {
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+	a:hover {
+		color: var(--accent);
+	}
+</style>
