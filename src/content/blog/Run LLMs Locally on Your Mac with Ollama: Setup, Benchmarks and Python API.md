@@ -1,7 +1,7 @@
 ---
 title: "Run LLMs Locally on Your Mac with Ollama: Setup, Benchmarks and Python API"
 description: "Install Ollama on an Apple Silicon Mac, pick the right model for your RAM, call it from Python, and see real tokens-per-second benchmarks."
-pubDate: "2026-11-28"
+pubDate: "2026-11-29"
 ---
 
 Every prompt you send to a hosted LLM costs money, needs an internet connection, and leaves your machine. For a lot of everyday engineering work — prototyping a RAG pipeline, summarising logs, generating test data, experimenting with prompts — you don't need any of that.
