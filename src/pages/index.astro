@@ -17,7 +17,22 @@ const posts = (await getCollection('blog'))
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
 			.hero {
-				padding: 2.5rem 0 3.5rem;
+				display: grid;
+				gap: 2.5rem;
+				align-items: center;
+				max-width: calc(var(--wide-width) + 2 * var(--gutter));
+				margin: 0 auto;
+				padding: 4.5rem var(--gutter) 4rem;
+			}
+			@media (min-width: 900px) {
+				.hero {
+					grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+					gap: 3rem;
+					padding: 5.5rem var(--gutter) 5rem;
+				}
+			}
+			.home-main {
+				padding-top: 1rem;
 			}
 			.eyebrow {
 				display: inline-block;
@@ -39,7 +54,7 @@ const posts = (await getCollection('blog'))
 				color: var(--accent);
 			}
 			.subtitle {
-				max-width: 38rem;
+				max-width: 34rem;
 				margin-bottom: 2rem;
 				color: var(--text-muted);
 				font-size: 1.15rem;
@@ -64,20 +79,69 @@ const posts = (await getCollection('blog'))
 	</head>
 	<body>
 		<Header />
-		<main class="wide">
+		<div class="hero-bg">
 			<section class="hero">
-				<span class="eyebrow">RAG · LLMs · AI engineering</span>
-				<h1>Practical AI engineering, <span>tested in code</span></h1>
-				<p class="subtitle">
-					Hands-on tutorials on RAG, retrieval, local LLMs and production AI, with runnable code and
-					benchmarks I have run myself.
-				</p>
-				<div class="cta">
-					<a class="btn btn-primary" href="/blog/">Read the blog <span aria-hidden="true">→</span></a>
-					<a class="btn btn-secondary" href="/about/">About me</a>
+				<div class="hero-text">
+					<span class="eyebrow">RAG · LLMs · AI engineering</span>
+					<h1>Practical AI engineering, <span>tested in code</span></h1>
+					<p class="subtitle">
+						Hands-on tutorials on RAG, retrieval, local LLMs and production AI, with runnable code
+						and benchmarks I have run myself.
+					</p>
+					<div class="cta">
+						<a class="btn btn-primary" href="/blog/">Read the blog <span aria-hidden="true">→</span></a>
+						<a class="btn btn-secondary" href="/about/">About me</a>
+					</div>
 				</div>
-			</section>
 
+				<figure class="terminal" id="hero-terminal" aria-label="Terminal running the hybrid search benchmark">
+					<div class="terminal-bar" aria-hidden="true">
+						<span class="dot"></span><span class="dot"></span><span class="dot"></span>
+						<span class="terminal-title">zsh — bench</span>
+					</div>
+					<pre class="terminal-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python benchmark.py</span></span>
+<span class="t-line t-out t-muted">Loading SciFact... 5,183 docs, 300 queries</span>
+<span class="t-line t-out">BM25 only      Recall@10  0.774</span>
+<span class="t-line t-out">Vector only    Recall@10  0.788</span>
+<span class="t-line t-out t-accent">Hybrid (RRF)   Recall@10  0.818  ✓</span>
+<span class="t-line t-out"><span class="t-prompt">$ </span><span class="t-cursor" aria-hidden="true"></span></span></code></pre>
+				</figure>
+				<script is:inline>
+					(function () {
+						var t = document.getElementById('hero-terminal');
+						if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+						var cmd = t.querySelector('.t-cmd');
+						var out = t.querySelectorAll('.t-out');
+						var chars = cmd.textContent.split('').map(function (c) {
+							var s = document.createElement('span');
+							s.className = 't-hide';
+							s.textContent = c;
+							return s;
+						});
+						cmd.textContent = '';
+						chars.forEach(function (s) {
+							cmd.appendChild(s);
+						});
+						out.forEach(function (l) {
+							l.classList.add('t-hide');
+						});
+						var show = function (el) {
+							el.classList.remove('t-hide');
+						};
+						var time = 400;
+						chars.forEach(function (s) {
+							setTimeout(show, (time += 55), s);
+						});
+						time += 350;
+						out.forEach(function (l) {
+							setTimeout(show, (time += 450), l);
+						});
+					})();
+				</script>
+			</section>
+		</div>
+
+		<main class="wide home-main">
 			<section aria-labelledby="latest-posts">
 				<div class="latest-header">
 					<h2 id="latest-posts" class="section-title">Latest posts</h2>
@@ -85,6 +149,32 @@ const posts = (await getCollection('blog'))
 				</div>
 				<PostGrid posts={posts} />
 			</section>
+			<script is:inline>
+				(function () {
+					if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+					var io = new IntersectionObserver(
+						function (entries) {
+							entries.forEach(function (e) {
+								if (!e.isIntersecting) return;
+								var el = e.target;
+								el.classList.add('is-visible');
+								io.unobserve(el);
+								// Hand transitions back to the card's own hover styles afterwards.
+								el.addEventListener('transitionend', function done(ev) {
+									if (ev.propertyName !== 'opacity') return;
+									el.classList.remove('reveal', 'is-visible');
+									el.removeEventListener('transitionend', done);
+								});
+							});
+						},
+						{ rootMargin: '0px 0px -40px 0px' },
+					);
+					document.querySelectorAll('.post-grid .card').forEach(function (el) {
+						el.classList.add('reveal');
+						io.observe(el);
+					});
+				})();
+			</script>
 		</main>
 		<Footer />
 	</body>

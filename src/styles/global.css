@@ -21,6 +21,9 @@
 	--header-bg: rgba(255, 255, 255, 0.8);
 	--shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
 	--shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 16px 32px rgba(0, 0, 0, 0.1);
+	--dot: rgba(24, 24, 27, 0.1);
+	--glow: rgba(79, 70, 229, 0.14);
+	--terminal-border: #d4d4d8;
 
 	--radius: 12px;
 	--content-width: 720px;
@@ -46,6 +49,9 @@
 		--header-bg: rgba(12, 12, 16, 0.75);
 		--shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
 		--shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.5), 0 16px 32px rgba(0, 0, 0, 0.45);
+		--dot: rgba(255, 255, 255, 0.07);
+		--glow: rgba(139, 147, 255, 0.14);
+		--terminal-border: #2a2a33;
 		color-scheme: dark;
 	}
 }
@@ -65,6 +71,9 @@
 	--header-bg: rgba(12, 12, 16, 0.75);
 	--shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
 	--shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.5), 0 16px 32px rgba(0, 0, 0, 0.45);
+	--dot: rgba(255, 255, 255, 0.07);
+	--glow: rgba(139, 147, 255, 0.14);
+	--terminal-border: #2a2a33;
 	color-scheme: dark;
 }
 
@@ -303,6 +312,154 @@ tbody tr:nth-child(even) {
 	font-size: 1.35rem;
 }
 
+/* Homepage hero background: faint dot grid + slowly drifting accent glow */
+.hero-bg {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border-bottom: 1px solid var(--border);
+}
+.hero-bg::before,
+.hero-bg::after {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+}
+.hero-bg::before {
+	inset: 0;
+	background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+	background-size: 22px 22px;
+	-webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+	mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+}
+.hero-bg::after {
+	top: -30%;
+	left: 35%;
+	width: 70vmax;
+	height: 70vmax;
+	max-width: 900px;
+	max-height: 900px;
+	background: radial-gradient(circle, var(--glow) 0%, transparent 65%);
+	animation: glow-drift 20s ease-in-out infinite alternate;
+	will-change: transform;
+}
+@keyframes glow-drift {
+	from {
+		transform: translate3d(-12%, -4%, 0) scale(1);
+	}
+	to {
+		transform: translate3d(10%, 8%, 0) scale(1.15);
+	}
+}
+
+/* Homepage terminal (always dark, in both themes) */
+.terminal {
+	margin: 0;
+	overflow: hidden;
+	color: #e4e4e7;
+	background: #0f1117;
+	border: 1px solid var(--terminal-border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-hover);
+}
+.terminal-bar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.7rem 0.9rem;
+	background: #1a1d26;
+	border-bottom: 1px solid #2a2d38;
+}
+.terminal-bar .dot {
+	width: 0.7rem;
+	height: 0.7rem;
+	border-radius: 50%;
+	background: #ff5f57;
+}
+.terminal-bar .dot:nth-child(2) {
+	background: #febc2e;
+}
+.terminal-bar .dot:nth-child(3) {
+	background: #28c840;
+}
+.terminal-title {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	color: #a1a1aa;
+	font-family: var(--font-sans);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+.terminal-body {
+	margin: 0;
+	padding: 1.1rem 1.2rem 1.3rem;
+	overflow-x: auto;
+	font-family: var(--font-mono);
+	font-size: 13px;
+	line-height: 1.75;
+	white-space: pre;
+}
+@media (max-width: 460px) {
+	/* Scale down so the longest line (42 chars) fits without scrolling on phones. */
+	.terminal-body {
+		padding: 1rem;
+		font-size: min(13px, 3vw);
+	}
+}
+.terminal-body code {
+	padding: 0;
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: none;
+}
+.t-prompt {
+	color: #8b93ff;
+	user-select: none;
+}
+.t-muted {
+	color: #a1a1aa;
+}
+.t-accent {
+	color: #8b93ff;
+	font-weight: 600;
+}
+.t-line {
+	transition: opacity 0.15s ease;
+}
+.t-hide {
+	opacity: 0;
+}
+.t-cursor {
+	display: inline-block;
+	width: 0.6em;
+	height: 1.1em;
+	vertical-align: -0.2em;
+	background: #e4e4e7;
+	animation: cursor-blink 1.1s steps(1) infinite;
+}
+@keyframes cursor-blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+/* Scroll reveal (class added by JS only, so content stays visible without it) */
+.reveal {
+	opacity: 0;
+	transform: translateY(12px);
+}
+.post-grid .reveal.is-visible {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.4s ease,
+		transform 0.4s ease;
+}
+
 .sr-only {
 	position: absolute !important;
 	width: 1px;
@@ -317,6 +474,10 @@ tbody tr:nth-child(even) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.hero-bg::after,
+	.t-cursor {
+		animation: none;
+	}
 	*,
 	*::before,
 	*::after {
