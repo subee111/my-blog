@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # wrangler files
 .wrangler/
+
+# python
+__pycache__/
+*.pyc
